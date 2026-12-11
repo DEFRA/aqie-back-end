@@ -292,7 +292,7 @@ describe('#build-enriched-temp-data', () => {
       [],
       'https://api.example.com/site',
       expect.any(Object),
-      '2025-08-11',
+      '2025-08-10',
       '2025-08-11',
       mockLogger,
       expect.any(Function)
