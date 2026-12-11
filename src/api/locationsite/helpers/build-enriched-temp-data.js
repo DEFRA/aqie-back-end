@@ -13,8 +13,9 @@ async function buildEnrichedTempData({
   const yyyy = now.getFullYear()
   const mm = String(now.getMonth() + 1).padStart(2, '0')
   const dd = String(now.getDate()).padStart(2, '0')
-  const startDateTime = `${yyyy}-${mm}-${dd} 00:00:00`
-  const endDateTime = `${yyyy}-${mm}-${dd} 23:59:00`
+  const yesterday = String(now.getDate() - 1).padStart(2, '0')
+  const startDate = `${yyyy}-${mm}-${yesterday}`
+  const endDate = `${yyyy}-${mm}-${dd}`
 
   const optionsSiteId = {
     method: 'GET',
@@ -53,8 +54,8 @@ async function buildEnrichedTempData({
     tempData,
     ricardoApiSiteIdUrl,
     optionsSiteId,
-    startDateTime,
-    endDateTime,
+    startDate,
+    endDate,
     logger,
     catchProxyFetchError
   )

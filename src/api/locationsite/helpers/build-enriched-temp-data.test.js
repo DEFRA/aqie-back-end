@@ -45,8 +45,8 @@ describe('#build-enriched-temp-data', () => {
           'Content-Type': 'application/json'
         }
       }),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 00:00:00$/),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 23:59:00$/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}/),
       mockLogger,
       expect.any(Function)
     )
@@ -141,8 +141,8 @@ describe('#build-enriched-temp-data', () => {
           'Content-Type': 'application/json'
         }
       }),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 00:00:00$/),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 23:59:00$/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       mockLogger,
       expect.any(Function)
     )
@@ -277,7 +277,7 @@ describe('#build-enriched-temp-data', () => {
     enrichSitesWithPollutants.mockResolvedValue([])
 
     // Mock Date to return a specific date
-    const mockDate = new Date('2025-08-11T12:30:45Z')
+    const mockDate = new Date('2025-08-11')
     vi.spyOn(global, 'Date').mockImplementation(() => mockDate)
 
     await buildEnrichedTempData({
@@ -292,8 +292,8 @@ describe('#build-enriched-temp-data', () => {
       [],
       'https://api.example.com/site',
       expect.any(Object),
-      '2025-08-11 00:00:00',
-      '2025-08-11 23:59:00',
+      '2025-08-10',
+      '2025-08-11',
       mockLogger,
       expect.any(Function)
     )

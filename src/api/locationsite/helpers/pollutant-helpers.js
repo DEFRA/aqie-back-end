@@ -386,9 +386,9 @@ async function enrichSitesWithPollutants(
 
   optionsSiteId,
 
-  startDateTime,
+  startDate,
 
-  endDateTime,
+  endDate,
 
   log,
 
@@ -409,7 +409,7 @@ async function enrichSitesWithPollutants(
 
         const ricardoPollutantName = shortCode === 'PM10' ? 'GE10' : shortCode
 
-        let url = `${ricardoApiSiteIdUrl}station-id=${site.localSiteID}&start-date-time=${startDateTime}&end-date-time=${endDateTime}&pollutant-name=${ricardoPollutantName}`
+        let url = `${ricardoApiSiteIdUrl}station-id=${site.localSiteID}&start-date=${startDate}&end-date=${endDate}&pollutant-name=${ricardoPollutantName}`
 
         if (dataType !== undefined) {
           url += `&data-type=${dataType}`
