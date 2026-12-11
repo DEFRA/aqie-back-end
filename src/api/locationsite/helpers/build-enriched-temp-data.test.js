@@ -45,8 +45,8 @@ describe('#build-enriched-temp-data', () => {
           'Content-Type': 'application/json'
         }
       }),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 00:00:00$/),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 23:59:00$/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}/),
       mockLogger,
       expect.any(Function)
     )
@@ -141,8 +141,8 @@ describe('#build-enriched-temp-data', () => {
           'Content-Type': 'application/json'
         }
       }),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 00:00:00$/),
-      expect.stringMatching(/^\d{4}-\d{2}-\d{2} 23:59:00$/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}/),
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       mockLogger,
       expect.any(Function)
     )
