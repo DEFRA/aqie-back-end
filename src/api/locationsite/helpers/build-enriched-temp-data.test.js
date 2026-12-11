@@ -277,7 +277,7 @@ describe('#build-enriched-temp-data', () => {
     enrichSitesWithPollutants.mockResolvedValue([])
 
     // Mock Date to return a specific date
-    const mockDate = new Date('2025-08-11T12:30:45Z')
+    const mockDate = new Date('2025-08-11')
     vi.spyOn(global, 'Date').mockImplementation(() => mockDate)
 
     await buildEnrichedTempData({
