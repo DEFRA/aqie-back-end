@@ -13,7 +13,8 @@ async function buildEnrichedTempData({
   const yyyy = now.getFullYear()
   const mm = String(now.getMonth() + 1).padStart(2, '0')
   const dd = String(now.getDate()).padStart(2, '0')
-  const startDate = `${yyyy}-${mm}-${dd - 1}`
+  const yesterday = String(now.getDate() - 1).padStart(2, '0')
+  const startDate = `${yyyy}-${mm}-${yesterday}`
   const endDate = `${yyyy}-${mm}-${dd}`
 
   const optionsSiteId = {
