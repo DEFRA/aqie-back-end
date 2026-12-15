@@ -94,6 +94,34 @@ async function fetchMonitoringStations() {
           ? (closeDates.get(item.siteId) ?? null)
           : null
       const closeDate = rawCloseDate ? rawCloseDate.slice(0, 10) : null
+
+      const ricardo = {
+        id: item.id ?? null,
+        siteId: item.siteId ?? null,
+        siteName: item.siteName ?? null,
+        stationId: item.stationId ?? null,
+        localSiteId: item.localSiteId ?? null,
+        areaType: item.areaType ?? null,
+        networks: Array.isArray(item.networks) ? item.networks : [],
+        euSiteId: item.euSiteId ?? null,
+        zoneRegion: item.zoneRegion ?? null,
+        agglomerationRegion: item.agglomerationRegion ?? null,
+        stationStatus: item.stationStatus ?? null,
+        stationAddress: item.stationAddress ?? null,
+        stationDescription: item.stationDescription ?? null,
+        governmentRegion: item.governmentRegion ?? null,
+        latitude: item.latitude ?? null,
+        longitude: item.longitude ?? null,
+        altitude: item.altitude ?? null,
+        kerbDistance: item.kerbDistance ?? null,
+        siteType: item.siteType ?? null,
+        pertAvailable: item.pertAvailable ?? null,
+        pollutantsMetaData: Array.isArray(item.pollutantsMetaData)
+          ? item.pollutantsMetaData
+          : [],
+        distanceFromPoint: item.distanceFromPoint ?? null
+      }
+
       return {
         name: item.siteName,
         area: item.governmentRegion,
@@ -108,7 +136,8 @@ async function fetchMonitoringStations() {
         stationStatus,
         openDate,
         closeDate,
-        pollutants: Array.from(currentPollutants.get(item.siteId) ?? [])
+        pollutants: Array.from(currentPollutants.get(item.siteId) ?? []),
+        ricardo
       }
     })
   )
