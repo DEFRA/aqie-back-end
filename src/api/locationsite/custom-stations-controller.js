@@ -36,10 +36,11 @@ const customStationsController = {
       projection[field] = 1
     }
 
-    const stations = await request.db
-      .collection('monitoringStations')
-      .find({}, { projection })
-      .toArray()
+    const stations =
+      (await request.db
+        .collection('monitoringStations')
+        .find({}, { projection })
+        .toArray()) ?? []
 
     return h
       .response({
