@@ -42,7 +42,7 @@ describe('customStationsController', () => {
   })
 
   it('returns 400 when fields query param contains only invalid field names', async () => {
-    mockRequest.query = { fields: 'name,location.city,$where' }
+    mockRequest.query = { fields: 'location.city,$where' }
 
     await customStationsController.handler(mockRequest, mockH)
 
