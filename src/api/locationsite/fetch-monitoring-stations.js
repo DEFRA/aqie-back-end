@@ -7,6 +7,120 @@ import { fetchStationDates } from './helpers/fetch-station-dates.js'
 
 const logger = createLogger()
 
+function emptyStationDates() {
+  return {
+    openDates: new Map(),
+    closeDates: new Map(),
+    currentPollutants: new Map()
+  }
+}
+
+async function fetchStationDatesOrDefault(accessToken) {
+  try {
+    return await fetchStationDates(accessToken)
+  } catch (err) {
+    logger.warn(
+      `Failed to fetch station dates: ${err.message} — openDate/closeDate will be null for all stations`
+    )
+    return emptyStationDates()
+  }
+}
+
+function toDateOnly(value) {
+  return value ? value.slice(0, 10) : null
+}
+
+function getCloseDate(siteId, stationStatus, closeDates) {
+  if (stationStatus !== 'closed') {
+    return null
+  }
+
+  return toDateOnly(closeDates.get(siteId) ?? null)
+}
+
+function buildRicardoPayload(item) {
+  return {
+    id: item.id ?? null,
+    siteId: item.siteId ?? null,
+    siteName: item.siteName ?? null,
+    stationId: item.stationId ?? null,
+    localSiteId: item.localSiteId ?? null,
+    areaType: item.areaType ?? null,
+    networks: Array.isArray(item.networks) ? item.networks : [],
+    euSiteId: item.euSiteId ?? null,
+    zoneRegion: item.zoneRegion ?? null,
+    agglomerationRegion: item.agglomerationRegion ?? null,
+    stationStatus: item.stationStatus ?? null,
+    stationAddress: item.stationAddress ?? null,
+    stationDescription: item.stationDescription ?? null,
+    governmentRegion: item.governmentRegion ?? null,
+    latitude: item.latitude ?? null,
+    longitude: item.longitude ?? null,
+    altitude: item.altitude ?? null,
+    kerbDistance: item.kerbDistance ?? null,
+    siteType: item.siteType ?? null,
+    pertAvailable: item.pertAvailable ?? null,
+    pollutantsMetaData: Array.isArray(item.pollutantsMetaData)
+      ? item.pollutantsMetaData
+      : [],
+    distanceFromPoint: item.distanceFromPoint ?? null
+  }
+}
+
+function buildMappedStation({
+  item,
+  lat,
+  lng,
+  localAuthority,
+  stationStatus,
+  openDate,
+  closeDate,
+  currentPollutants,
+  ricardo
+}) {
+  return {
+    name: item.siteName,
+    area: item.governmentRegion,
+    localAuthority,
+    localSiteID: item.siteId,
+    areaType: `${item.siteType} ${item.areaType}`,
+    location: {
+      type: 'Point',
+      coordinates: [lat, lng]
+    },
+    distance: item.distanceFromPoint,
+    stationStatus,
+    openDate,
+    closeDate,
+    pollutants: Array.from(currentPollutants.get(item.siteId) ?? []),
+    ricardo
+  }
+}
+
+async function mapStation(item, { openDates, closeDates, currentPollutants }) {
+  const lat = Number(item.latitude)
+  const lng = Number(item.longitude)
+  const localAuthority = await getLocalAuthorityForCoords(lat, lng).catch(
+    () => null
+  )
+  const stationStatus = item.stationStatus ?? null
+  const openDate = toDateOnly(openDates.get(item.siteId) ?? null)
+  const closeDate = getCloseDate(item.siteId, stationStatus, closeDates)
+  const ricardo = buildRicardoPayload(item)
+
+  return buildMappedStation({
+    item,
+    lat,
+    lng,
+    localAuthority,
+    stationStatus,
+    openDate,
+    closeDate,
+    currentPollutants,
+    ricardo
+  })
+}
+
 /**
  * Fetches all monitoring stations from the Ricardo API, enriches each with a
  * local authority name via the Postcodes.io API, and returns the shaped array.
@@ -66,52 +180,9 @@ async function fetchMonitoringStations() {
 
   const { member: stations } = dataAll
 
-  const { openDates, closeDates, currentPollutants } = await fetchStationDates(
-    accessToken
-  ).catch((err) => {
-    logger.warn(
-      `Failed to fetch station dates: ${err.message} — openDate/closeDate will be null for all stations`
-    )
-    return {
-      openDates: new Map(),
-      closeDates: new Map(),
-      currentPollutants: new Map()
-    }
-  })
+  const stationDates = await fetchStationDatesOrDefault(accessToken)
 
-  return Promise.all(
-    stations.map(async (item) => {
-      const lat = Number(item.latitude)
-      const lng = Number(item.longitude)
-      const localAuthority = await getLocalAuthorityForCoords(lat, lng).catch(
-        () => null
-      )
-      const stationStatus = item.stationStatus ?? null
-      const rawOpenDate = openDates.get(item.siteId) ?? null
-      const openDate = rawOpenDate ? rawOpenDate.slice(0, 10) : null
-      const rawCloseDate =
-        stationStatus === 'closed'
-          ? (closeDates.get(item.siteId) ?? null)
-          : null
-      const closeDate = rawCloseDate ? rawCloseDate.slice(0, 10) : null
-      return {
-        name: item.siteName,
-        area: item.governmentRegion,
-        localAuthority,
-        localSiteID: item.siteId,
-        areaType: `${item.siteType} ${item.areaType}`,
-        location: {
-          type: 'Point',
-          coordinates: [lat, lng]
-        },
-        distance: item.distanceFromPoint,
-        stationStatus,
-        openDate,
-        closeDate,
-        pollutants: Array.from(currentPollutants.get(item.siteId) ?? [])
-      }
-    })
-  )
+  return Promise.all(stations.map((item) => mapStation(item, stationDates)))
 }
 
 /**

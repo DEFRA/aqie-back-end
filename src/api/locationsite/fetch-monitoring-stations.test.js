@@ -84,6 +84,78 @@ describe('fetchMonitoringStations', () => {
     expect(result[0].location.coordinates[1]).toBeCloseTo(-0.09, 5)
   })
 
+  it('stores requested Ricardo fields under ricardo without changing existing mapping', async () => {
+    fetchOAuthToken.mockResolvedValue('valid-token')
+    catchProxyFetchError.mockResolvedValue([
+      200,
+      {
+        member: [
+          {
+            id: 5057,
+            siteId: 'UKA00137',
+            siteName: 'Aston Hill',
+            stationId: 5,
+            localSiteId: 'AH',
+            areaType: 'Rural',
+            networks: ['Automatic Urban and Rural Monitoring Network (AURN)'],
+            euSiteId: 'GB0031R',
+            zoneRegion: 4,
+            agglomerationRegion: null,
+            stationStatus: 'current',
+            stationAddress: 'Aston Hill',
+            stationDescription: 'Test description',
+            governmentRegion: 'Wales',
+            latitude: '52.503850',
+            longitude: '-3.034178',
+            altitude: 370,
+            kerbDistance: 0,
+            siteType: 'Background',
+            pertAvailable: false,
+            pollutantsMetaData: [],
+            distanceFromPoint: null
+          }
+        ]
+      }
+    ])
+
+    const result = await fetchMonitoringStations()
+
+    expect(result).toHaveLength(1)
+
+    // Existing mapped fields remain available
+    expect(result[0]).toMatchObject({
+      name: 'Aston Hill',
+      area: 'Wales',
+      localSiteID: 'UKA00137'
+    })
+
+    // Requested raw Ricardo fields are persisted on the document
+    expect(result[0].ricardo).toEqual({
+      id: 5057,
+      siteId: 'UKA00137',
+      siteName: 'Aston Hill',
+      stationId: 5,
+      localSiteId: 'AH',
+      areaType: 'Rural',
+      networks: ['Automatic Urban and Rural Monitoring Network (AURN)'],
+      euSiteId: 'GB0031R',
+      zoneRegion: 4,
+      agglomerationRegion: null,
+      stationStatus: 'current',
+      stationAddress: 'Aston Hill',
+      stationDescription: 'Test description',
+      governmentRegion: 'Wales',
+      latitude: '52.503850',
+      longitude: '-3.034178',
+      altitude: 370,
+      kerbDistance: 0,
+      siteType: 'Background',
+      pertAvailable: false,
+      pollutantsMetaData: [],
+      distanceFromPoint: null
+    })
+  })
+
   it('throws when OAuth token fetch fails', async () => {
     fetchOAuthToken.mockResolvedValue(null)
 
